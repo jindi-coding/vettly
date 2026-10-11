@@ -1,0 +1,85 @@
+# docker-compose.yml — local development stack
+#
+# Mirrors the coportal setup: this file is the DEV environment. Images build
+# from the local Dockerfiles ("dev images"); nothing here touches GHCR. The
+# deployed environments run prebuilt images instead:
+#   - docker-compose.dev.yml  -> ghcr.io ...:dev    (built on every push to main)
+#   - docker-compose.live.yml -> ghcr.io ...:latest (built on tag push)
+#
+# Usage:
+#   docker compose up --build          # full stack: db + api + frontend
+#   docker compose up db               # db only, run api/frontend on the host
+#
+# Dev credentials below are throwaway values for local use only.
+# Storage stays Provider=Database in dev (Base64 in DB), so no MinIO here.
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Vettly_Dev_Passw0rd!"
+      MSSQL_PID: Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - vettly-dev-mssql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    networks:
+      - vettly-dev
+
+  api:
+    build:
+      context: .
+      dockerfile: Vettly.Web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=VettlyDb;User Id=sa;Password=Vettly_Dev_Passw0rd!;TrustServerCertificate=True;Encrypt=False"
+      Values__Cors__AllowedOrigins__0: http://localhost:3000
+      Values__Email__FrontendBaseUrl: http://localhost:3000
+    ports:
+      - "8080:8080"
+    networks:
+      - vettly-dev
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Vettly-fe/Dockerfile
+      # NEXT_PUBLIC_* are inlined at build time; point the bundle at the
+      # api service published on the host.
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8080/api/v1
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    ports:
+      - "3000:3000"
+    networks:
+      - vettly-dev
+
+volumes:
+  vettly-dev-mssql-data:
+
+networks:
+  vettly-dev:
+    driver: bridge

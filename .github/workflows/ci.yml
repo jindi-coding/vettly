@@ -1,0 +1,50 @@
+# @format
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dotnet-version: ['10.0.x']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.dotnet-version }}
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore --configuration Release --nologo
+
+      - name: Run unit and integration tests
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: Validate formatting and analyzers
+        # Whitespace rules always apply; style/analyzer fixes only gate at
+        # error severity. Warn-level analyzer fixes (e.g. CS8618 nullable
+        # annotations) would rewrite source that schema tests assert on.
+        run: |
+          dotnet tool restore
+          dotnet format --verify-no-changes --severity error
+
+      - name: Publish CI summary
+        if: always()
+        run: echo "CI pipeline completed"

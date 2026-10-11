@@ -1,0 +1,165 @@
+# docker-compose.prod.yml — Dokploy PROD deployment (https://vettly.co.za)
+#
+# Same shape as docker-compose.dev.yml but runs the :latest vettly-prod-* images
+# that .github/workflows/deploy-prod.yml pushes when a git tag is pushed:
+#   git tag v1.2.3 && git push origin v1.2.3
+# Pushes to main build the :dev images for docker-compose.dev.yml instead.
+# The API auto-runs EF migrations and seeds on startup.
+#
+# Usage in Dokploy:
+#   1. Create a separate "Compose" app for prod, paste this file.
+#   2. Paste .env.prod into Dokploy's Environment tab.
+#   3. Map prod domains: vettly.co.za     -> service `frontend` port 3000,
+#                        api.vettly.co.za -> service `api`      port 8080.
+#   4. Put the app's deploy hook URL in the GitHub `prod` environment as
+#      vars.DOKPLOY_DEPLOY_ENDPOINT.
+#
+# NOTE on the frontend: NEXT_PUBLIC_* values are baked into the image at BUILD
+# time. Set them as Variables on the GitHub `prod` environment so the prod image
+# is built against https://api.vettly.co.za/api/v1 and https://vettly.co.za.
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: vettly-prod-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set a strong SA password}
+      MSSQL_PID: ${MSSQL_PID:-Express}
+    volumes:
+      - vettly-prod-mssql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    networks:
+      - vettly-prod
+
+  minio:
+    image: minio/minio:latest
+    container_name: vettly-prod-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set a minio root user}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set a strong minio root password}
+    volumes:
+      - vettly-prod-minio-data:/data
+    expose:
+      - "9000"
+      - "9001"
+    networks:
+      - vettly-prod
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: vettly-prod-minio-init
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set a minio root user}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set a strong minio root password}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-vettly}
+      MINIO_PUBLIC_BUCKET_NAME: ${MINIO_PUBLIC_BUCKET_NAME:-vettly-public}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        until mc alias set vettly http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          echo "waiting for minio..."; sleep 2;
+        done
+        mc mb --ignore-existing "vettly/$$MINIO_BUCKET_NAME"
+        mc mb --ignore-existing "vettly/$$MINIO_PUBLIC_BUCKET_NAME"
+        mc anonymous set download "vettly/$$MINIO_PUBLIC_BUCKET_NAME"
+        echo "buckets ready: $$MINIO_BUCKET_NAME (private), $$MINIO_PUBLIC_BUCKET_NAME (public)"
+    networks:
+      - vettly-prod
+
+  api:
+    image: ghcr.io/ndumisobuthelezi/vettly-prod-api:latest
+    container_name: vettly-prod-api
+    restart: unless-stopped
+    pull_policy: always
+    depends_on:
+      db:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=VettlyDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Values__JWT__Secret: ${JWT_SECRET:?set a long random JWT secret}
+      Values__JWT__Issuer: ${JWT_ISSUER:-https://api.vettly.co.za/}
+      Values__JWT__Audience: ${JWT_AUDIENCE:-https://vettly.co.za/}
+      Values__JWT__AccessTokenMinutes: "120"
+      Values__JWT__RefreshTokenDays: "30"
+      Values__Admin__BootstrapEmails__0: okuhlekonke.k.buthelezi@gmail.com
+      Values__Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:-https://vettly.co.za}
+      Values__Cors__AllowCredentials: "false"
+      Values__Google__ClientId: ${GOOGLE_CLIENT_ID}
+      Values__Google__Key: ${GOOGLE_API_KEY}
+      Values__Paystack__SecretKey: ${PAYSTACK_SECRET_KEY}
+      Values__Paystack__PublicKey: ${PAYSTACK_PUBLIC_KEY}
+      Values__Paystack__CallbackUrl: ${PAYSTACK_CALLBACK_URL:-}
+      Values__Paystack__BaseUrl: https://api.paystack.co
+      Values__Storage__Provider: Minio
+      Values__Storage__Endpoint: ${MINIO_ENDPOINT:-http://minio:9000}
+      Values__Storage__AccessKey: ${MINIO_ROOT_USER:?set a minio root user}
+      Values__Storage__SecretKey: ${MINIO_ROOT_PASSWORD:?set a strong minio root password}
+      Values__Storage__PrivateBucketName: ${MINIO_BUCKET_NAME:-vettly}
+      Values__Storage__PublicBucketName: ${MINIO_PUBLIC_BUCKET_NAME:-vettly-public}
+      Values__Storage__Region: ${MINIO_REGION:-us-east-1}
+      Values__Storage__ForcePathStyle: "true"
+      Values__AzureStorage__ConnectionString: ${AZURE_STORAGE_CONNECTION_STRING:?set the Azure Storage connection string}
+      Values__AzureStorage__ContainerName: ${AZURE_STORAGE_CONTAINER_NAME:-documents}
+      Values__AzureStorage__UploadSasDurationMinutes: "15"
+      Values__AzureStorage__DownloadSasDurationMinutes: "10"
+      Values__AzureStorage__AllowedOrigins__0: ${FRONTEND_ORIGIN:-https://vettly.co.za}
+      Values__Email__ResendApiKey: ${RESEND_API_KEY:?set your Resend API key}
+      Values__Email__FromName: ${EMAIL_FROM_NAME:-Vettly}
+      Values__Email__FromAddress: ${EMAIL_FROM_ADDRESS:-noreply@vettly.co.za}
+      Values__Email__FrontendBaseUrl: ${FRONTEND_ORIGIN:-https://vettly.co.za}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -s http://localhost:8080/ >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    expose:
+      - "8080"
+    networks:
+      - vettly-prod
+
+  frontend:
+    image: ghcr.io/ndumisobuthelezi/vettly-prod-frontend:latest
+    container_name: vettly-prod-frontend
+    restart: unless-stopped
+    pull_policy: always
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    expose:
+      - "3000"
+    networks:
+      - vettly-prod
+
+volumes:
+  vettly-prod-mssql-data:
+  vettly-prod-minio-data:
+
+networks:
+  vettly-prod:
+    driver: bridge

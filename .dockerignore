@@ -1,0 +1,61 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+
+# Node
+**/node_modules/
+**/.npm
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Next.js
+Vettly-fe/.next/
+Vettly-fe/out/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tests
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+**/coverage/
+
+# Documentation
+**/README.md
+**/docs/
+**/*.md
+
+# Docker
+**/Dockerfile
+**/.dockerignore
+
+# CI/CD
+.github/
+.github/workflows/
+
+# Samples
+samples/
+
+# Misc
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

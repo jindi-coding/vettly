@@ -1,0 +1,208 @@
+name: deploy-dev
+
+# Dev stage: push to main -> vettly-dev-* images (:latest + short sha) -> dev Dokploy hook.
+# Uses the "dev" GitHub environment. Set per-environment in repo Settings -> Environments:
+#   vars.DOKPLOY_DEPLOY_ENDPOINT   deploy hook (optional)
+#   vars.NEXT_PUBLIC_API_BASE_URL  frontend API URL (optional)
+#   vars.NEXT_PUBLIC_APP_URL       frontend origin (optional)
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-api:
+    name: Build API Image (dev)
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/vettly-dev-api
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,suffix=,format=short
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Vettly.Web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  build-frontend:
+    name: Build Frontend Image (dev)
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/vettly-dev-frontend
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,suffix=,format=short
+
+      - name: Build and push Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Vettly-fe/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          # NEXT_PUBLIC_* are inlined into the client bundle at build time.
+          # Google values + app name have safe defaults baked into the Dockerfile.
+          # The dev environment should define its own URL Variables; the
+          # fallbacks here are the prod URLs.
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://api.vettly.co.za/api/v1' }}
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://vettly.co.za' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  deploy-dev:
+    name: Trigger Dev Deploy
+    runs-on: ubuntu-latest
+    needs: [build-api, build-frontend]
+    environment:
+      name: dev
+    steps:
+      - name: Trigger Dokploy deploy hook
+        env:
+          DOKPLOY_DEPLOY_ENDPOINT: ${{ vars.DOKPLOY_DEPLOY_ENDPOINT }}
+        run: |
+          if [ -z "$DOKPLOY_DEPLOY_ENDPOINT" ]; then
+            echo "::warning::DOKPLOY_DEPLOY_ENDPOINT not set for the dev environment; skipping deploy trigger"
+            exit 0
+          fi
+
+          echo "Triggering dev Dokploy deploy hook..."
+
+          http_code=$(curl \
+            --request POST \
+            --location \
+            --silent \
+            --show-error \
+            --fail-with-body \
+            --connect-timeout 15 \
+            --max-time 60 \
+            --retry 3 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --write-out '\n%{http_code}' \
+            "$DOKPLOY_DEPLOY_ENDPOINT" \
+          ) && curl_exit=0 || curl_exit=$?
+
+          body=$(printf '%s' "$http_code" | sed '$d')
+          status=$(printf '%s' "$http_code" | tail -n1)
+
+          echo "Response body: $body"
+          echo "HTTP status: $status"
+
+          if [ "$curl_exit" -ne 0 ]; then
+            echo "::error::Dokploy deploy trigger failed (curl exit $curl_exit, HTTP $status)"
+            exit 1
+          fi
+
+          echo "Dokploy dev deploy triggered successfully (HTTP $status)"
+
+      - name: Smoke test dev frontend
+        if: env.DEV_FRONTEND_URL != ''
+        env:
+          DEV_FRONTEND_URL: ${{ vars.DEV_FRONTEND_URL }}
+        run: |
+          base="${DEV_FRONTEND_URL%/}"
+          # Wait up to 3 minutes for the new container to come up; old one may
+          # still be serving until Dokploy finishes the swap.
+          for i in $(seq 1 36); do
+            home_status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$base/" || echo 000)
+            if [ "$home_status" = "200" ]; then
+              break
+            fi
+            echo "wait $i: home returned $home_status, retrying in 5s"
+            sleep 5
+          done
+
+          failed=0
+          check() {
+            local path="$1"
+            local expected_status="$2"
+            local actual
+            actual=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$base$path" || echo 000)
+            if [ "$actual" != "$expected_status" ]; then
+              echo "::error::smoke $path expected $expected_status got $actual"
+              failed=1
+            else
+              echo "smoke ok $path -> $actual"
+            fi
+          }
+
+          check "/" 200
+          check "/favicon.ico" 200
+          check "/marketing/og.svg" 200
+          check "/marketing/photos/driver-wheel.jpg" 200
+          exit "$failed"
+
+      - name: Summary
+        run: |
+          echo "## Docker Images Built (dev) 🚀"
+          echo ""
+          echo "### API"
+          echo "\`${{ env.REGISTRY }}/${{ github.repository_owner }}/vettly-dev-api:latest\`"
+          echo ""
+          echo "### Frontend"
+          echo "\`${{ env.REGISTRY }}/${{ github.repository_owner }}/vettly-dev-frontend:latest\`"
