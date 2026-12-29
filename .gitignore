@@ -425,3 +425,6 @@ vettly.backend/Vettly.Utilities/obj/
 .env.prod
 .env.live.example
 .gstack/
+
+# Frontend source package
+!/vettly-frontend/packages/billing-client/
