@@ -13,7 +13,7 @@ Scaffold and implement a complete new frontend feature module for the Vettly Nex
 
 ## Feature Module Structure
 
-Create under `Vettly-fe/src/features/<feature-name>/`:
+Create under `vettly-frontend/src/features/<feature-name>/`:
 
 ```
 features/<feature-name>/

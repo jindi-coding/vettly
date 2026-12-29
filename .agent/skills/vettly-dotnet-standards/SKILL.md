@@ -211,6 +211,11 @@ TypeAdapterConfig<HireRequestEntity, HireRequestResponseDto>
 - Project to DTOs using `.Select()` or `.ProjectToType<T>()` for list queries
 - Use `IUnitOfWork.SaveChangesAsync()` — never call `context.SaveChangesAsync()` directly from services
 
+## Dependency Standards
+
+- Pin NuGet package versions explicitly; never use wildcard versions such as `Version="*"` because they can resolve to a framework-major version newer than the solution target.
+- Keep Microsoft.Extensions and ASP.NET Core package major versions aligned with the solution target framework.
+
 ## Testing Standards
 
 Every feature must include tests in `Vettly.Test`:

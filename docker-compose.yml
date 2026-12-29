@@ -39,7 +39,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Vettly.Web/Dockerfile
+      dockerfile: vettly.backend/Vettly.Web/Dockerfile
     restart: unless-stopped
     depends_on:
       db:
@@ -48,8 +48,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=VettlyDb;User Id=sa;Password=Vettly_Dev_Passw0rd!;TrustServerCertificate=True;Encrypt=False"
-      Values__Cors__AllowedOrigins__0: http://localhost:3000
-      Values__Email__FrontendBaseUrl: http://localhost:3000
+      Values__Cors__AllowedOrigins__0: http://localhost:3001
+      Values__Email__FrontendBaseUrl: http://localhost:3001
     ports:
       - "8080:8080"
     networks:
@@ -58,12 +58,12 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: Vettly-fe/Dockerfile
+      dockerfile: vettly-frontend/Dockerfile
       # NEXT_PUBLIC_* are inlined at build time; point the bundle at the
       # api service published on the host.
       args:
         NEXT_PUBLIC_API_BASE_URL: http://localhost:8080/api/v1
-        NEXT_PUBLIC_APP_URL: http://localhost:3000
+        NEXT_PUBLIC_APP_URL: http://localhost:3001
     restart: unless-stopped
     depends_on:
       api:
@@ -73,7 +73,7 @@ services:
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
     ports:
-      - "3000:3000"
+      - "3001:3000"
     networks:
       - vettly-dev
 

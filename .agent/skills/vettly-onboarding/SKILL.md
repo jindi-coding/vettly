@@ -11,6 +11,16 @@ Vettly is a vetted workforce marketplace. Workers create profiles, upload docume
 
 ## Project Structure
 
+The repository is a three-application monorepo:
+
+| Application | Directory | Technology |
+|---|---|---|
+| Backend API | `vettly.backend/` | ASP.NET Core, Entity Framework Core, SQL Server |
+| Web frontend | `vettly-frontend/` | Next.js, React, Redux Toolkit, TypeScript |
+| Mobile app | `vettly.mobile/` | Expo, React Native, TypeScript |
+
+Backend projects live under `vettly.backend/`:
+
 | Project | Role |
 |---|---|
 | `Vettly.Web` | ASP.NET Core host, controllers, middleware, filters, DI registration |
@@ -48,13 +58,14 @@ Shared by all layers: Vettly.Dto · Vettly.Enums · Vettly.Entities · Vettly.Co
 ## Getting Started
 
 1. Clone the repository.
-2. Run `dotnet restore`.
-3. Run `dotnet build --configuration Release`.
-4. Run `dotnet test --configuration Release`.
+2. Run `dotnet restore` from `vettly.backend/`.
+3. Run `dotnet build --configuration Release` from `vettly.backend/`.
+4. Run `dotnet test --configuration Release` from `vettly.backend/`.
 
 ## Local Development
 
-- Validate formatting with `dotnet format --verify-no-changes`.
+- In VS Code, press `Ctrl+Shift+B` to run `Vettly: Start All`; it starts the backend, web, and mobile applications in parallel using `.vscode/tasks.json`. The local web application uses port `3001`.
+- Validate formatting with `dotnet format --verify-no-changes` from `vettly.backend/`.
 - Use the CI workflow in `.github/workflows/ci.yml` as the source of truth for checks.
 - Keep secrets out of the repo; use environment variables.
 

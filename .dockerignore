@@ -23,8 +23,8 @@
 !.yarn/versions
 
 # Next.js
-Vettly-fe/.next/
-Vettly-fe/out/
+vettly-frontend/.next/
+vettly-frontend/out/
 
 # Environment
 .env

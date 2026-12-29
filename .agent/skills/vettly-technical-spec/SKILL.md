@@ -74,7 +74,7 @@ Generate a complete technical specification for a new feature using the Vettly s
 - `Vettly.Repository/XxxRepository.cs`
 - `Vettly.Interface/Services/IXxxService.cs`
 - `Vettly.Service/XxxService.cs`
-- `Vettly.Web/Controllers/XxxController.cs`
+- `vettly.backend/Vettly.Web/Controllers/XxxController.cs`
 
 **New enums:** <!-- list or none -->
 **New indexes:** <!-- list on which columns -->
@@ -109,8 +109,8 @@ Generate a complete technical specification for a new feature using the Vettly s
 
 ## Frontend Impact (if applicable)
 
-**New feature module:** `Vettly-fe/src/features/<feature>/`
-**New page:** `Vettly-fe/src/pages/<area>/<feature>.tsx`
+**New feature module:** `vettly-frontend/src/features/<feature>/`
+**New page:** `vettly-frontend/src/pages/<area>/<feature>.tsx`
 **RTK Query tag types added:** <!-- list or none -->
 **Nav item:** `{ href: "...", label: "...", roles: [...] }`
 

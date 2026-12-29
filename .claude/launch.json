@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "vettly-fe",
+      "name": "vettly-frontend",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "cwd": "Vettly-fe",
+      "cwd": "vettly-frontend",
       "port": 3000
     }
   ]

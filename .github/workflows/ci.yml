@@ -30,12 +30,15 @@ jobs:
 
       - name: Restore dependencies
         run: dotnet restore
+        working-directory: vettly.backend
 
       - name: Build solution
         run: dotnet build --no-restore --configuration Release --nologo
+        working-directory: vettly.backend
 
       - name: Run unit and integration tests
         run: dotnet test --no-build --configuration Release --verbosity normal
+        working-directory: vettly.backend
 
       - name: Validate formatting and analyzers
         # Whitespace rules always apply; style/analyzer fixes only gate at
@@ -44,6 +47,7 @@ jobs:
         run: |
           dotnet tool restore
           dotnet format --verify-no-changes --severity error
+        working-directory: vettly.backend
 
       - name: Publish CI summary
         if: always()

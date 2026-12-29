@@ -33,8 +33,7 @@ bld/
 # Visual Studio 2015/2017 cache/options directory
 .vs/
 
-# Visual Studio Code
-.vscode/
+# Visual Studio Code workspace files are filtered by the allowlist below.
 
 # Uncomment if you have tasks that create the project's static files in wwwroot
 #wwwroot/
@@ -408,17 +407,17 @@ __azurite_db*__.json
 .python_packages/
 
 # Explicitly ignore project obj folders (added for clarity)
-Vettly.Common/obj/
-Vettly.Data/obj/
-Vettly.Entities/obj/
-Vettly.Enums/obj/
-Vettly.Interface/obj/
-Vettly.Mapping/obj/
-Vettly.Repository/obj/
-Vettly.Service/obj/
-Vettly.API/obj/
-Vettly.Dto/obj/
-Vettly.Utilities/obj/
+vettly.backend/Vettly.Common/obj/
+vettly.backend/Vettly.Data/obj/
+vettly.backend/Vettly.Entities/obj/
+vettly.backend/Vettly.Enums/obj/
+vettly.backend/Vettly.Interface/obj/
+vettly.backend/Vettly.Mapping/obj/
+vettly.backend/Vettly.Repository/obj/
+vettly.backend/Vettly.Service/obj/
+vettly.backend/Vettly.Web/obj/
+vettly.backend/Vettly.Dto/obj/
+vettly.backend/Vettly.Utilities/obj/
 
 # Environment files
 .env
@@ -426,3 +425,6 @@ Vettly.Utilities/obj/
 .env.prod
 .env.live.example
 .gstack/
+
+# Frontend source package
+!/vettly-frontend/packages/billing-client/

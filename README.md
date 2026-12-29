@@ -1,138 +1,86 @@
 # Vettly
 
-Vettly is a .NET-based solution that implements a clean architecture design pattern for managing student and department data. The solution is built using Azure Functions for the API layer and follows best practices for enterprise application development.
+Vettly is a vetted-workforce marketplace with a .NET API, a Next.js web client, and an Expo mobile client. All three applications live in this repository and can be developed independently.
 
-## Project Structure
+## Project structure
 
-The solution is organized into multiple projects, each with a specific responsibility:
+| Application | Directory | Technology |
+| --- | --- | --- |
+| Backend API | `vettly.backend/` | ASP.NET Core, Entity Framework Core, SQL Server |
+| Web frontend | `vettly-frontend/` | Next.js, React, Redux Toolkit, TypeScript |
+| Mobile app | `vettly.mobile/` | Expo, React Native, TypeScript |
 
-### Core Projects
+Repository-wide CI, Docker Compose files, agent guidance, and shared brand assets remain at the repository root. The standalone billing client is preserved at `vettly-frontend/packages/billing-client/`.
 
-- **Vettly.Entities**: Contains the domain entities
-  - `BaseEntity`: Base class for all entities with common properties
-  - `DepartmentEntity`: Represents department information
-  - `StudentEntity`: Represents student information
-  - `ApplicationUserEntity`: Handles user account data
+## Prerequisites
 
-- **Vettly.Interface**: Defines contracts and interfaces
-  - `IRepositoryBase<T>`: Generic repository interface for data operations
-  - `IUnitOfWork`: Interface for transaction management
+- .NET 10 SDK
+- Node.js and npm
+- SQL Server, or Docker Desktop for the local Compose stack
+- Expo tooling or Android Studio/Xcode for mobile development
 
-### Infrastructure Projects
+## Getting started
 
-- **Vettly.Repository**: Implements data access and persistence
-  - Contains repository implementations
-  - Handles database operations
+Install and run each application in a separate terminal.
 
-- **Vettly.Common**: Shared utilities and common functionality
-- **Vettly.Utilities**: Helper classes and utility functions
+In VS Code, press `Ctrl+Shift+B` to run the default `Vettly: Start All` task. The backend, web application, and mobile application open in dedicated integrated-terminal panes. The web application runs on `http://localhost:3001`. Individual tasks are also available from **Terminal > Run Task...**.
 
-### Application Layer
+### Backend API
 
-- **Vettly.Service**: Business logic implementation
-- **Vettly.Dto**: Data Transfer Objects
-- **Vettly.Mapping**: Object mapping configurations
-
-### Presentation Layer
-
-- **Vettly.API**: Azure Functions-based API
-  - RESTful endpoints
-  - HTTP trigger functions
-  - Health check endpoints
-
-## Key Features
-
-- Clean Architecture implementation
-- Azure Functions serverless architecture
-- Entity Framework Core for data access
-- Generic Repository Pattern
-- Unit of Work Pattern
-- Audit trailing (CreatedDate, UpdatedDate, etc.)
-- Soft delete functionality (IsActive flag)
-
-## Technical Stack
-
-- .NET Core
-- Azure Functions
-- Entity Framework Core
-- Microsoft.Azure.WebJobs
-- Newtonsoft.Json
-
-## Getting Started
-
-### Prerequisites
-
-- .NET SDK
-- Visual Studio 2022 or later
-- Azure Functions Core Tools
-- Azure subscription (for deployment)
-
-### Build and Run
-
-1. Clone the repository
-2. Open the solution in Visual Studio
-3. Restore NuGet packages:
 ```powershell
-dotnet restore
+cd vettly.backend
+dotnet restore Vettly.sln
+dotnet run --project Vettly.Web
 ```
 
-4. Build the solution:
+Run backend checks with:
+
 ```powershell
-dotnet build
+dotnet build Vettly.sln --configuration Release
+dotnet test Vettly.sln --configuration Release
+dotnet format Vettly.sln --verify-no-changes --severity error
 ```
 
-5. Run the API locally:
+### Web frontend
+
 ```powershell
-cd Vettly.API
-func start
+cd vettly-frontend
+Copy-Item .env.example .env.local
+npm install
+npm run dev
 ```
 
-## Project Structure Details
+Useful checks:
 
-### Entity Framework Models
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+```
 
-All entities inherit from `BaseEntity` which includes:
-- Id (Primary Key)
-- CreatedUser
-- UpdatedUser
-- CreatedDate
-- UpdatedDate
-- IsActive (for soft delete)
+### Mobile app
 
-### Repository Pattern
+```powershell
+cd vettly.mobile
+Copy-Item .env.example .env
+npm install
+npm start
+```
 
-The `IRepositoryBase<T>` interface provides generic CRUD operations:
-- CreateAsync
-- AddRangeAsync
-- Remove
-- RemoveRange
-- GetAllAsync
-- GetAsync
+Use the Expo terminal to select a target, or run `npm run android`, `npm run ios`, or `npm run web`.
 
-Each method supports:
-- Predicate filtering
-- Include navigation properties
-- NoTracking queries
-- Split queries
+### Full local stack
 
-## Contributing
+From the repository root:
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+```powershell
+docker compose up --build
+```
 
-## License
+## Agent guidance
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+Repository-wide instructions live in `AGENTS.md`. Project-specific skills are under `.agent/skills/` and should be used for backend, frontend, release, and architecture work.
 
-## Contact
+## Working with Git
 
-Project Owner: NdumisoButhelezi
-
-## Acknowledgments
-
-- Azure Functions documentation
-- Entity Framework Core documentation
-- Clean Architecture principles by Robert C. Martin
+Run Git commands from the repository root so changes across all three applications are committed together. Never commit local environment files, credentials, signing keys, dependency directories, or build output.

@@ -10,7 +10,7 @@ Serif over Instrument Sans, real Unsplash photographs of workers and employers, 
 `VerifiedStamp` as the repeating device, and one fixed WebGL point field behind the
 paper that gathers into a different form for each act of the scroll. It is
 deliberately separate from the authenticated product, which keeps its light shadcn theme.
-Full reference: `Vettly-fe/docs/marketing-surface.md`. Read it before a substantial change.
+Full reference: `vettly-frontend/docs/marketing-surface.md`. Read it before a substantial change.
 
 ## Scope
 
@@ -60,6 +60,15 @@ Everything else under `src/pages/` is product surface. Do not apply this system 
 11. **Inactive stage layers are `invisible`, not just `opacity-0`.** Scene copy and plates
     for scenes that are not on stage carry `visibility: hidden` so screen readers, find-in-
     page and any probe reading the DOM see only the live scene.
+
+## Logo and generated assets
+
+The logo geometry lives in `brand/build-logo.js`, mirrored in `src/lib/vettlyLogo.ts` and
+`scripts/generate-marketing-assets.mjs`; change all three together.
+
+`npm run assets:marketing` overwrites its four SVGs and deletes nothing. Never add a clean-up
+step to it: `public/marketing` also holds `photos/` and `portraits/`. Its page
+ground (`GROUND`) must match `--vt-paper` in `globals.css`.
 
 ## Motion
 

@@ -18,7 +18,7 @@ Follow this **exact 12-step order** for every new feature or change.
 7. **Repository implementation** — add to `Vettly.Repository`; extend `RepositoryBase<T>`
 8. **Service interface** — add to `Vettly.Interface/Services`
 9. **Service implementation** — add to `Vettly.Service`; inject `IUnitOfWork`, never `VettlyContext`
-10. **Controller** — add thin endpoint to `Vettly.Web/Controllers`; extract identity from JWT, call one service method
+10. **Controller** — add thin endpoint to `vettly.backend/Vettly.Web/Controllers`; extract identity from JWT, call one service method
 11. **DI registration** — register any new services/repos in the appropriate `ServiceExtensions`
 12. **Tests** — add unit tests, integration tests, and authorization tests in `Vettly.Test`
 
