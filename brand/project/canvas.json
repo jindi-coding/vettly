@@ -1,0 +1,130 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-21T18:34:12.533Z"
+ },
+ "title": "Vettly brand pack",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 900,
+   "title": "Cover"
+  },
+  "Logo.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 900,
+   "title": "Logo"
+  },
+  "Logo-rules.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 900,
+   "title": "Using the logo"
+  },
+  "Colour.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1600,
+   "h": 900,
+   "title": "Colour"
+  },
+  "Type.dc.html": {
+   "x": 1680,
+   "y": 1020,
+   "w": 1600,
+   "h": 900,
+   "title": "Type"
+  },
+  "Seals.dc.html": {
+   "x": 3360,
+   "y": 1020,
+   "w": 1600,
+   "h": 900,
+   "title": "Trust seals"
+  },
+  "App-confirm.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "title": "App concept: confirm it’s you"
+  },
+  "App-progress.dc.html": {
+   "x": 470,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "title": "App concept: worker progress"
+  },
+  "App-result.dc.html": {
+   "x": 940,
+   "y": 2040,
+   "w": 390,
+   "h": 844,
+   "title": "App concept: employer result"
+  },
+  "Card-front.dc.html": {
+   "x": 1490,
+   "y": 2040,
+   "w": 700,
+   "h": 400,
+   "title": "Business card, front"
+  },
+  "Card-back.dc.html": {
+   "x": 1490,
+   "y": 2484,
+   "w": 700,
+   "h": 400,
+   "title": "Business card, back"
+  },
+  "Badge.dc.html": {
+   "x": 2270,
+   "y": 2040,
+   "w": 560,
+   "h": 844,
+   "title": "Verified badge"
+  },
+  "Social.dc.html": {
+   "x": 2910,
+   "y": 2040,
+   "w": 844,
+   "h": 844,
+   "title": "Social post"
+  },
+  "Pattern.dc.html": {
+   "x": 3834,
+   "y": 2040,
+   "w": 1166,
+   "h": 844,
+   "title": "Ridge pattern"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Logo.dc.html",
+  "Logo-rules.dc.html",
+  "Colour.dc.html",
+  "Type.dc.html",
+  "Seals.dc.html",
+  "App-confirm.dc.html",
+  "App-progress.dc.html",
+  "App-result.dc.html",
+  "Card-front.dc.html",
+  "Card-back.dc.html",
+  "Badge.dc.html",
+  "Social.dc.html",
+  "Pattern.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
