@@ -1,0 +1,56 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "dotnet build": true,
+        "dotnet nuget": true,
+        "dotnet restore": true,
+        "/^powershell -NoProfile -Command \"Get-ChildItem \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\microsoft\\.openapi -Recurse -Filter 'Microsoft\\.OpenApi\\.dll' \\| Select-Object FullName \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Get-ChildItem \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\microsoft\\.aspnetcore\\.openapi \\| Select-Object -ExpandProperty Name \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\microsoft\\.aspnetcore\\.openapi\\\\10\\.0\\.8\\\\microsoft\\.aspnetcore\\.openapi\\.nuspec -Pattern '<dependency' -Context 0,2 \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Get-ChildItem \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\swashbuckle\\.aspnetcore\\.swaggergen \\| Select-Object -ExpandProperty Name \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\swashbuckle\\.aspnetcore\\.swaggergen\\\\10\\.0\\.1\\\\swashbuckle\\.aspnetcore\\.swaggergen\\.nuspec -Pattern '<dependency id=\\\\\"Microsoft\\.OpenApi\\\\\"' -Context 0,0 \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\swashbuckle\\.aspnetcore\\.swaggergen\\\\10\\.0\\.1\\\\swashbuckle\\.aspnetcore\\.swaggergen\\.nuspec -Pattern 'Microsoft\\.OpenApi' \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\swashbuckle\\.aspnetcore\\.swaggergen\\\\10\\.0\\.1\\\\swashbuckle\\.aspnetcore\\.swaggergen\\.nuspec -Pattern '<dependencies\\|<dependency\\|Microsoft\\.OpenApi' -Context 0,2 \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\swashbuckle\\.aspnetcore\\.swagger\\\\10\\.0\\.1\\\\swashbuckle\\.aspnetcore\\.swagger\\.nuspec -Pattern '<dependency\\|Microsoft\\.OpenApi' -Context 0,2 \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"Select-String -Path \\$env:USERPROFILE\\\\\\.nuget\\\\packages\\\\microsoft\\.aspnetcore\\.openapi\\\\9\\.0\\.11\\\\microsoft\\.aspnetcore\\.openapi\\.nuspec -Pattern 'Microsoft\\.OpenApi' \\| Out-String\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"\\$code = dotnet build Vettly\\.Web\\\\Vettly\\.Web\\.csproj --configuration Release --no-restore; if \\(\\$code -eq 0\\) \\{ Write-Host 'BUILDSUCCESS' \\} else \\{ Write-Host 'BUILDFAIL:' \\$code; exit \\$code \\}\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"& \\{ \\$code = dotnet build Vettly\\.Web\\\\Vettly\\.Web\\.csproj --configuration Release --no-restore; if \\(\\$code -eq 0\\) \\{ Write-Host 'BUILDSUCCESS' \\} else \\{ Write-Host 'BUILDFAIL:' \\$code; exit \\$code \\} \\}\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^powershell -NoProfile -Command \"dotnet build Vettly\\.Web\\\\Vettly\\.Web\\.csproj --configuration Release --no-restore; if \\(\\$LASTEXITCODE -eq 0\\) \\{ Write-Host 'BUILDSUCCESS' \\} else \\{ Write-Host 'BUILDFAIL:' \\$LASTEXITCODE; exit \\$LASTEXITCODE \\}\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    },
+    "compile-hero.disable-compile-files-on-did-save-code": false
+}

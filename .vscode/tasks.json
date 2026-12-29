@@ -1,0 +1,70 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Vettly: Backend",
+      "type": "shell",
+      "command": "dotnet run --project Vettly.Web --launch-profile http --urls http://0.0.0.0:5071",
+      "options": {
+        "cwd": "${workspaceFolder}/vettly.backend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "vettly-services",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Vettly: Web",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/vettly-frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "vettly-services",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Vettly: Mobile",
+      "type": "shell",
+      "command": "npm start",
+      "options": {
+        "cwd": "${workspaceFolder}/vettly.mobile"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "vettly-services",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Vettly: Start All",
+      "dependsOrder": "parallel",
+      "dependsOn": [
+        "Vettly: Backend",
+        "Vettly: Web",
+        "Vettly: Mobile"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ description: Use whenever creating a release, hotfix, or pull request in the Vet
 - Every PR targets `develop` or `main` depending on the release process.
 - Every PR requires **at least two reviewers**: one domain owner and one architect or senior engineer.
 - The PR must pass CI, include tests, and update docs or ADRs when behavior changes.
-- Use `docs/templates/pr-checklist.md` as a reference.
+- Use `.agent/skills/vettly-pr-checklist/SKILL.md` as a reference.
 - **Do not merge a PR with failing CI checks.**
 
 ## CI Gating

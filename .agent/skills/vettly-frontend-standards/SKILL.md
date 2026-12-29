@@ -165,6 +165,7 @@ Add nav items in `src/components/layouts/DashboardLayout.tsx`:
 - Card pattern: `rounded-lg border bg-card p-6 shadow-sm`
 - Muted text: `text-muted-foreground text-sm`
 - Status badges follow `WorkerStatusBadge` pattern
+- Keep web fonts self-hosted through the existing Fontsource packages; do not use `next/font/google`, because remote Google stylesheet responses can make Next.js 16 Turbopack builds fail nondeterministically.
 
 ## Routing Conventions
 

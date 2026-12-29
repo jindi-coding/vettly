@@ -158,7 +158,7 @@ services:
     image: ghcr.io/ndumisobuthelezi/vettly-prod-frontend:latest
     build:
       context: .
-      dockerfile: Vettly-fe/Dockerfile
+      dockerfile: vettly-frontend/Dockerfile
       # NEXT_PUBLIC_* are inlined at build time — see NOTE at top. Google values
       # + app name have safe defaults in the Dockerfile; only override URLs here.
       args:
